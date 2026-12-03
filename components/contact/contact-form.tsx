@@ -6,15 +6,14 @@ import { useId, type InputHTMLAttributes, type ReactNode } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 import { submitContact } from "@/actions/contact";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { contactSchema, type ContactField, type ContactInput } from "@/lib/validations";
 
 const inputClasses =
-  "w-full rounded-lg border bg-zinc-950 px-3.5 py-2.5 text-[0.95rem] text-zinc-100 transition-colors outline-none placeholder:text-zinc-600 focus:border-emerald-400/60 focus:ring-4 focus:ring-emerald-400/10";
+  "w-full rounded-md border bg-card px-3 py-2 text-ink outline-none transition-colors placeholder:text-faint focus:border-accent";
 
 function fieldBorder(hasError: boolean) {
-  return hasError ? "border-rose-400/60" : "border-white/10 hover:border-white/20";
+  return hasError ? "border-red-600 dark:border-red-400" : "border-rule hover:border-faint";
 }
 
 type FieldProps = {
@@ -31,14 +30,14 @@ function Field({ label, error, hint, children }: FieldProps) {
   return (
     <div>
       <div className="mb-2 flex items-baseline justify-between gap-3">
-        <label htmlFor={id} className="text-sm font-medium text-zinc-200">
+        <label htmlFor={id} className="text-sm font-medium text-ink">
           {label}
         </label>
         {hint}
       </div>
       {children({ id, "aria-invalid": Boolean(error), "aria-describedby": error ? errorId : undefined })}
       {error ? (
-        <p id={errorId} role="alert" className="mt-1.5 text-sm text-rose-300">
+        <p id={errorId} role="alert" className="mt-1.5 text-sm text-red-700 dark:text-red-400">
           {error}
         </p>
       ) : null}
@@ -51,11 +50,11 @@ const textFields: {
   label: string;
   props: InputHTMLAttributes<HTMLInputElement>;
 }[] = [
-  { name: "name", label: "Name", props: { autoComplete: "name", placeholder: "Ada Lovelace" } },
+  { name: "name", label: "Name", props: { autoComplete: "name", placeholder: "Your name" } },
   {
     name: "email",
     label: "Email",
-    props: { type: "email", autoComplete: "email", placeholder: "ada@example.com", inputMode: "email" },
+    props: { type: "email", autoComplete: "email", placeholder: "you@example.com", inputMode: "email" },
   },
 ];
 
@@ -130,7 +129,7 @@ export function ContactForm() {
           <span
             className={cn(
               "font-mono text-xs tabular-nums",
-              messageLength > 2000 ? "text-rose-300" : "text-zinc-600",
+              messageLength > 2000 ? "text-red-700 dark:text-red-400" : "text-faint",
             )}
           >
             {messageLength}/2000
@@ -157,8 +156,12 @@ export function ContactForm() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
-        <p className="text-xs text-zinc-500">I usually reply within a day or two.</p>
-        <Button type="submit" disabled={isSubmitting} className="min-w-40">
+        <span />
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="inline-flex min-w-36 items-center justify-center gap-2 rounded-md bg-ink px-4 py-2 text-sm font-medium text-paper transition-opacity hover:opacity-85 disabled:opacity-60"
+        >
           {isSubmitting ? (
             <>
               <LoaderCircle className="size-4 animate-spin" /> Sending…
@@ -168,7 +171,7 @@ export function ContactForm() {
               Send message <Send className="size-4" />
             </>
           )}
-        </Button>
+        </button>
       </div>
     </form>
   );

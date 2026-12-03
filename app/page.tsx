@@ -1,7 +1,7 @@
-import { About } from "@/components/about";
+import { Background } from "@/components/background";
 import { Contact } from "@/components/contact/contact";
 import { Experience } from "@/components/experience";
-import { Hero } from "@/components/hero/hero";
+import { Intro } from "@/components/intro";
 import { ProjectsSection } from "@/components/projects/projects-section";
 import { profile, siteUrl } from "@/lib/data";
 import { getLiveStats } from "@/lib/github";
@@ -20,19 +20,19 @@ const jsonLd = {
   sameAs: [profile.githubUrl, profile.linkedinUrl, profile.leetcodeUrl],
 };
 
+/** Escape "<" so the JSON can't close the script tag early. */
+const jsonLdHtml = JSON.stringify(jsonLd).replace(/</g, "\\u003c");
+
 export default async function HomePage() {
   const [projects, skills, stats] = await Promise.all([getProjects(), getSkills(), getLiveStats()]);
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-      />
-      <Hero stats={stats} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml }} />
+      <Intro stats={stats} />
       <ProjectsSection projects={projects} repoStats={stats.repos} />
       <Experience />
-      <About skills={skills} />
+      <Background skills={skills} />
       <Contact />
     </>
   );

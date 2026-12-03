@@ -1,18 +1,12 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { getEndorsements, toggleEndorsement } from "@/actions/endorsements";
-import { EndorseButton } from "@/components/projects/endorse-button";
-import { FeaturedProject, ProjectCard } from "@/components/projects/project-card";
-import { ProjectModal } from "@/components/projects/project-modal";
-import { Portal } from "@/components/ui/portal";
+import { TimeAgo } from "@/components/ui/time";
 import type { Project } from "@/lib/data";
 import type { RepoStats } from "@/lib/github";
-import { cn } from "@/lib/utils";
-
-const ALL = "All";
 
 /** Endorsement counts with optimistic toggling backed by a server action. */
 function useEndorsements() {
@@ -74,121 +68,162 @@ function useEndorsements() {
   return { counts, endorsed, pending, toggle };
 }
 
-type ProjectsProps = {
-  projects: Project[];
-  repoStats: Record<string, RepoStats>;
-};
+type Endorse = { count: number; endorsed: boolean; pending: boolean; onToggle: () => void };
+
+function EndorseLink({ count, endorsed, pending, onToggle }: Endorse) {
+  return (
+    <button
+      type="button"
+      onClick={onToggle}
+      disabled={pending}
+      aria-pressed={endorsed}
+      className="text-faint underline decoration-rule underline-offset-[3px] transition-colors hover:text-ink disabled:opacity-60"
+    >
+      {endorsed ? "Endorsed" : "Endorse"}
+      {count > 0 ? ` (${count})` : ""}
+    </button>
+  );
+}
+
+/** Links and live repository details, separated by dots. */
+function MetaLine({ project, stats, endorse }: { project: Project; stats?: RepoStats; endorse: Endorse }) {
+  const external = { target: "_blank", rel: "noopener noreferrer" };
+  return (
+    <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[0.95rem]">
+      {project.liveUrl ? (
+        <>
+          <a href={project.liveUrl} className="link" {...external}>
+            Live site
+          </a>
+          <span aria-hidden className="text-rule">·</span>
+        </>
+      ) : null}
+      {project.githubUrl ? (
+        <>
+          <a href={project.githubUrl} className="link" {...external}>
+            Code
+          </a>
+          <span aria-hidden className="text-rule">·</span>
+        </>
+      ) : null}
+      {project.links.map((link) => (
+        <span key={link.href} className="contents">
+          <a href={link.href} className="link" {...external}>
+            {link.label}
+          </a>
+          <span aria-hidden className="text-rule">·</span>
+        </span>
+      ))}
+      {stats ? (
+        <>
+          <span className="text-sm text-faint">
+            {stats.language ? `${stats.language}, ` : ""}updated <TimeAgo iso={stats.pushedAt} />
+          </span>
+          <span aria-hidden className="text-rule">·</span>
+        </>
+      ) : null}
+      <span className="text-sm">
+        <EndorseLink {...endorse} />
+      </span>
+    </p>
+  );
+}
+
+/** "How it works" details, folded away until asked for. */
+function Details({ project }: { project: Project }) {
+  return (
+    <details className="group mt-3">
+      <summary className="cursor-pointer list-none text-[0.95rem] text-muted transition-colors select-none hover:text-ink [&::-webkit-details-marker]:hidden">
+        <span className="inline-block transition-transform group-open:rotate-90">›</span> How it works
+      </summary>
+      <div className="mt-3 border-l-2 border-rule pl-4">
+        <ul className="list-disc space-y-1.5 pl-4 text-[0.95rem] text-muted marker:text-faint">
+          {project.highlights.map((highlight) => (
+            <li key={highlight.slice(0, 32)}>{highlight}</li>
+          ))}
+        </ul>
+        {project.metrics.length > 0 ? (
+          <p className="mt-3 text-sm text-faint">
+            {project.metrics.map((metric) => `${metric.value} ${metric.label.toLowerCase()}`).join(" · ")}
+          </p>
+        ) : null}
+        <p className="mt-2 text-sm text-faint">Built with {project.techStack.join(", ")}.</p>
+      </div>
+    </details>
+  );
+}
+
+type ProjectsProps = { projects: Project[]; repoStats: Record<string, RepoStats> };
 
 export function Projects({ projects, repoStats }: ProjectsProps) {
-  const [filter, setFilter] = useState<string>(ALL);
-  const [openSlug, setOpenSlug] = useState<string | null>(null);
   const { counts, endorsed, pending, toggle } = useEndorsements();
+  const featured = projects.filter((project) => project.featured);
+  const others = projects.filter((project) => !project.featured);
 
-  const categories = useMemo(
-    () => [ALL, ...Array.from(new Set(projects.map((project) => project.category)))],
-    [projects],
-  );
-  const visible = filter === ALL ? projects : projects.filter((p) => p.category === filter);
-  const featured = visible.filter((project) => project.featured && project.image);
-  const others = visible.filter((project) => !featured.includes(project));
-  const openProject = projects.find((project) => project.slug === openSlug) ?? null;
-  const closeModal = useCallback(() => setOpenSlug(null), []);
+  const endorseFor = (slug: string): Endorse => ({
+    count: counts[slug] ?? 0,
+    endorsed: endorsed.has(slug),
+    pending: pending === slug,
+    onToggle: () => toggle(slug),
+  });
   const statsFor = (project: Project) => (project.repo ? repoStats[project.repo] : undefined);
-
-  const endorseButton = (slug: string) => (
-    <EndorseButton
-      count={counts[slug] ?? 0}
-      endorsed={endorsed.has(slug)}
-      pending={pending === slug}
-      onToggle={() => toggle(slug)}
-    />
-  );
 
   return (
     <>
-      <div role="group" aria-label="Filter projects by category" className="mb-12 flex flex-wrap gap-2">
-        {categories.map((category) => {
-          const selected = filter === category;
-          const count =
-            category === ALL ? projects.length : projects.filter((p) => p.category === category).length;
-          return (
-            <button
-              key={category}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => setFilter(category)}
-              className={cn(
-                "rounded-lg border px-3 py-1.5 text-sm transition-colors",
-                selected
-                  ? "border-zinc-200 bg-zinc-100 text-zinc-950"
-                  : "border-white/10 text-zinc-400 hover:border-white/20 hover:text-zinc-100",
-              )}
-            >
-              {category} <span className={selected ? "text-zinc-500" : "text-zinc-600"}>{count}</span>
-            </button>
-          );
-        })}
-      </div>
+      <ol className="space-y-14">
+        {featured.map((project, i) => (
+          <li key={project.slug}>
+            <article>
+              <h3 className="font-serif text-xl font-medium text-ink">
+                {project.title}{" "}
+                <span className="font-sans text-sm font-normal text-faint">{project.category}</span>
+              </h3>
+              <p className="mt-1 text-muted">{project.tagline}</p>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={filter}
-          initial={{ opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.2 }}
-        >
-          {featured.length > 0 ? (
-            <ul className="space-y-20 sm:space-y-24">
-              {featured.map((project, i) => (
-                <li key={project.slug}>
-                  <FeaturedProject
-                    project={project}
-                    stats={statsFor(project)}
-                    flip={i % 2 === 1}
-                    onOpen={() => setOpenSlug(project.slug)}
-                    endorse={endorseButton(project.slug)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-
-          {others.length > 0 ? (
-            <div className={featured.length > 0 ? "mt-24" : undefined}>
-              {featured.length > 0 ? (
-                <h3 className="mb-6 text-sm font-medium text-zinc-300">More projects</h3>
-              ) : null}
-              <ul className="grid gap-5 md:grid-cols-2">
-                {others.map((project) => (
-                  <li key={project.slug}>
-                    <ProjectCard
-                      project={project}
-                      stats={statsFor(project)}
-                      onOpen={() => setOpenSlug(project.slug)}
-                      endorse={endorseButton(project.slug)}
+              {project.image ? (
+                <figure className="mt-5">
+                  <a
+                    href={project.liveUrl ?? project.githubUrl ?? undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="block overflow-hidden rounded-md border border-rule bg-card shadow-sm transition-shadow hover:shadow-md"
+                  >
+                    <Image
+                      src={project.image}
+                      alt={`Screenshot of ${project.title}`}
+                      width={1440}
+                      height={900}
+                      sizes="(min-width: 768px) 640px, 100vw"
+                      priority={i === 0}
+                      className="aspect-[16/10] w-full object-cover object-top"
                     />
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-        </motion.div>
-      </AnimatePresence>
+                  </a>
+                </figure>
+              ) : null}
 
-      <Portal>
-        <AnimatePresence>
-          {openProject ? (
-            <ProjectModal
-              key={openProject.slug}
-              project={openProject}
-              stats={statsFor(openProject)}
-              onClose={closeModal}
-              endorse={endorseButton(openProject.slug)}
-            />
-          ) : null}
-        </AnimatePresence>
-      </Portal>
+              <p className="mt-5">{project.description}</p>
+              <Details project={project} />
+              <MetaLine project={project} stats={statsFor(project)} endorse={endorseFor(project.slug)} />
+            </article>
+          </li>
+        ))}
+      </ol>
+
+      {others.length > 0 ? (
+        <div className="mt-16">
+          <h3 className="mb-4 font-serif text-xl font-medium text-ink">Smaller things</h3>
+          <ul className="divide-y divide-rule border-y border-rule">
+            {others.map((project) => (
+              <li key={project.slug} className="py-5">
+                <h4 className="font-medium text-ink">{project.title}</h4>
+                <p className="mt-0.5 text-muted">{project.tagline}</p>
+                <Details project={project} />
+                <MetaLine project={project} stats={statsFor(project)} endorse={endorseFor(project.slug)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
     </>
   );
 }

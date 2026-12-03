@@ -1,18 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { Analytics } from "@/components/analytics";
 import { Footer } from "@/components/footer";
-import { Navbar } from "@/components/navbar";
+import { Header } from "@/components/header";
 import { Providers } from "@/components/providers";
 import { profile, siteUrl } from "@/lib/data";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+const newsreader = Newsreader({
+  variable: "--font-newsreader",
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+});
 
 const title = `${profile.name} — ${profile.headline}`;
 const description =
-  "Yogesh Sharma is a software engineer and B.Tech ECE student at BIT Mesra building backend systems, payments and developer tools: ShopSphere, Whiteboard, SWE-Sentinel and Seatline.";
+  "Yogesh Sharma is a full-stack developer and B.Tech ECE student at BIT Mesra building Python, React and backend systems: Whiteboard, SWE-Sentinel, ShopSphere and Seatline.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -20,15 +25,14 @@ export const metadata: Metadata = {
   description,
   keywords: [
     "Yogesh Sharma",
-    "Software Engineer",
+    "Full-stack developer",
     "SDE Intern",
     "BIT Mesra",
+    "Python",
+    "FastAPI",
+    "React",
     "Node.js",
-    "TypeScript",
-    "Backend Developer",
     "Portfolio",
-    "ShopSphere",
-    "SWE-Sentinel",
   ],
   authors: [{ name: profile.name, url: profile.githubUrl }],
   creator: profile.name,
@@ -46,26 +50,28 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#09090b",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#faf8f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#151513" },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body className="flex min-h-dvh flex-col font-sans">
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} ${newsreader.variable}`}>
+      <body className="min-h-dvh">
         <a
           href="#main"
-          className="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-medium text-zinc-950 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+          className="sr-only z-50 rounded bg-ink px-3 py-2 text-sm text-paper focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
         >
           Skip to content
         </a>
         <Providers>
-          <Navbar />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <Footer />
+          <div className="mx-auto max-w-[44rem] px-5 sm:px-8">
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+          </div>
         </Providers>
         <Analytics />
       </body>

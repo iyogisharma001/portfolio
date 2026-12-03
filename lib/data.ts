@@ -65,13 +65,13 @@ export const profile = {
   name: "Yogesh Sharma",
   firstName: "Yogesh",
   initials: "YS",
-  headline: "Software Engineer",
+  headline: "Full-stack developer",
+  tagline: "Python, React and backend systems",
   intro:
-    "I'm a pre-final year ECE student at BIT Mesra who builds backend-heavy products end to end: a live e-commerce store with Stripe payments, a voice-driven AI interview platform with a Docker code sandbox, and a ticket booking engine designed for flash-sale traffic.",
+    "I'm a pre-final year Electronics and Communication Engineering student at BIT Mesra in Ranchi. I build full-stack products end to end: Python and Node.js backends, React front-ends, PostgreSQL and MongoDB, all running in Docker. This summer I was an SDE intern at Agripulse.",
   bio: [
-    "I study Electronics and Communication Engineering at BIT Mesra (class of 2028). Most of what I build sits on the server side: payment flows that can't double-charge, seat holds that survive a flash sale, and sandboxes that run untrusted code safely.",
+    "Most of what I build sits on the server side: payment flows that can't double-charge, seat holds that survive a flash sale, and sandboxes that run untrusted code safely.",
     "I like projects that force me to think about failure: what happens when a webhook arrives twice, when Redis goes down, or when an LLM call times out halfway through a sentence. My READMEs say what works, what doesn't yet, and why.",
-    "Outside of code I compete in athletics and strength sports. Training for a 400m and grinding DSA problems turn out to need the same habit: show up every day and measure honestly.",
   ],
   location: "Ranchi, India",
   timezone: "Asia/Kolkata",
@@ -85,7 +85,7 @@ export const profile = {
   /** Optional portrait under /public. Leave null to show initials. */
   photo: null as string | null,
   available: true,
-  availability: "Open to SDE internships and full-time roles",
+  availability: "Looking for software engineering internships and full-time roles.",
 };
 
 export const skillCategories: SkillCategory[] = [
@@ -98,27 +98,29 @@ export const skillCategories: SkillCategory[] = [
 ];
 
 const skillMap: Record<SkillCategory, string[]> = {
-  Languages: ["C++", "Python", "TypeScript", "JavaScript", "C", "SQL"],
-  Frontend: ["React", "Next.js", "Redux Toolkit", "Tailwind CSS", "SCSS"],
-  Backend: ["Node.js", "Express", "FastAPI", "Socket.io", "BullMQ", "REST & Webhooks"],
+  Languages: ["Python", "TypeScript", "JavaScript", "C++", "SQL", "C"],
+  Frontend: ["React", "Next.js", "Monaco Editor", "Tailwind CSS", "HTML/CSS"],
+  Backend: ["FastAPI", "Node.js", "Express", "Pydantic", "Socket.io", "BullMQ", "REST & Webhooks"],
   "Data & Infrastructure": [
     "PostgreSQL",
     "MongoDB",
     "MySQL",
     "Redis",
-    "RabbitMQ",
+    "pgvector",
     "Docker",
     "GitHub Actions",
+    "Linux",
+    "OpenTelemetry",
   ],
-  "AI & ML": ["PyTorch", "NumPy", "LangGraph", "Tree-sitter", "LLM APIs"],
-  Fundamentals: ["Data Structures & Algorithms", "OOP", "DBMS", "Operating Systems"],
+  "AI & ML": ["LangGraph", "Tree-sitter", "Gemini API", "LLM APIs"],
+  Fundamentals: ["Data Structures & Algorithms", "OOP", "DBMS", "Operating Systems", "System design basics"],
 };
 
 export const skills: Skill[] = skillCategories.flatMap((category) =>
   skillMap[category].map((name, order) => ({ name, category, order })),
 );
 
-export const projects: Project[] = [
+const projectList: Project[] = [
   {
     slug: "shopsphere",
     title: "ShopSphere",
@@ -147,12 +149,12 @@ export const projects: Project[] = [
     gallery: ["/projects/shopsphere-shop.webp", "/projects/shopsphere-product.webp"],
     links: [{ label: "Backend API", href: `${GITHUB}/mern-ecommerce-backend` }],
     featured: true,
-    order: 0,
+    order: 2,
   },
   {
     slug: "whiteboard",
     title: "Whiteboard",
-    tagline: "A voice-driven AI mock interview platform that watches your code and runs it in a sandbox.",
+    tagline: "A voice-driven AI mock interview platform that watches your code and runs it in a sandbox. Batchmates use it for DSA practice.",
     description:
       "A live technical interview: the candidate solves a problem in a Monaco editor while an AI interviewer listens, watches the code as it is typed, interrupts when the approach is asymptotically too slow, runs the code in a locked-down Docker container and writes a feedback report in the background.",
     category: "AI",
@@ -177,7 +179,7 @@ export const projects: Project[] = [
     gallery: [],
     links: [],
     featured: true,
-    order: 1,
+    order: 0,
   },
   {
     slug: "swe-sentinel",
@@ -187,13 +189,13 @@ export const projects: Project[] = [
       "A Python service and CLI that reviews pull requests. It builds context from changed code with Tree-sitter, asks a language model to propose focused tests, and runs them in a network-disabled Docker sandbox against both revisions. A generated test only counts as evidence if it fails on base and passes on head.",
     category: "AI",
     role: "Solo developer",
-    techStack: ["Python", "FastAPI", "LangGraph", "Tree-sitter", "Docker", "Ollama", "GitHub Webhooks"],
+    techStack: ["Python", "FastAPI", "LangGraph", "Tree-sitter", "Docker", "OpenTelemetry", "pytest"],
     highlights: [
       "Generated tests run on both the PR head and base; only a fail-on-base, pass-on-head result is reported as regression evidence.",
       "LangGraph analyst and test-synthesis loop with bounded repair attempts.",
       "Webhooks are verified with HMAC-SHA256 and constant-time comparison; GitHub writes are off by default.",
       "Reports evidence rather than verdicts: any proposed patch stays behind an explicit human review step, and there is no merge operation.",
-      "45 passing tests, linted with Ruff.",
+      "CI runs Ruff and 45 pytest tests on every push.",
     ],
     metrics: [
       { value: "45", label: "Passing tests" },
@@ -207,7 +209,7 @@ export const projects: Project[] = [
     gallery: [],
     links: [{ label: "Demo PR", href: `${GITHUB}/sentinel-demo/pull/1` }],
     featured: true,
-    order: 2,
+    order: 1,
   },
   {
     slug: "seatline",
@@ -269,23 +271,23 @@ export const projects: Project[] = [
     order: 4,
   },
   {
-    slug: "gpt-from-scratch",
-    title: "Autograd Engine & GPT from Scratch",
-    tagline: "A language model rebuilt from the chain rule up.",
+    slug: "portfolio",
+    title: "This website",
+    tagline: "A database-backed portfolio that stays up when its database doesn't.",
     description:
-      "A ground-up implementation of the modern language-model stack: a scalar reverse-mode automatic differentiation engine, hand-written backward passes, a Byte-Pair Encoding tokenizer and a decoder-only Transformer for autoregressive text generation.",
-    category: "ML",
+      "The site you're reading. Content lives in PostgreSQL through Prisma, with typed fallback content so the page still renders if the database is down. Repository details and my LeetCode count are fetched live and cached for an hour.",
+    category: "Full-Stack",
     role: "Solo developer",
-    techStack: ["Python", "PyTorch", "NumPy", "Matplotlib", "Jupyter"],
+    techStack: ["Next.js", "TypeScript", "Tailwind CSS", "Prisma", "PostgreSQL", "Zod", "Resend"],
     highlights: [
-      "Scalar reverse-mode autodiff over a dynamic computation graph with topological sorting.",
-      "Manual backward passes for MLPs and Batch Normalization, without PyTorch autograd.",
-      "Decoder-only Transformer with multi-head self-attention and a custom BPE tokenizer.",
+      "Contact form validated with the same Zod schema on the client and the server, saved to PostgreSQL and emailed through Resend.",
+      "Rate limiting and endorsements keyed on a salted hash, so no raw IP addresses are stored.",
+      "Cookie-free page-view analytics with a hash that rotates daily.",
     ],
     metrics: [],
-    githubUrl: null,
+    githubUrl: `${GITHUB}/portfolio`,
     liveUrl: null,
-    repo: null,
+    repo: "portfolio",
     image: null,
     gallery: [],
     links: [],
@@ -302,8 +304,8 @@ export const experience: TimelineEntry[] = [
     location: "Remote",
     meta: "Internship",
     points: [
-      "Integrated external LLM APIs with client-side rate limiting, error boundaries and health checks to handle upstream latency spikes and failed requests gracefully.",
-      "Fixed real-time polling by adding teardown on component unmount, eliminating duplicate HTTP/socket requests and reducing redundant server load.",
+      "Led technical discovery with stakeholders to define requirements, then integrated LLM and API workflows with client-side rate limiting that cut failed-request errors by about 35%.",
+      "Fixed real-time polling teardown on component unmount, eliminating duplicate HTTP and socket requests and cutting redundant server load by about 60%.",
       "Built client-side route guards and session-storage state persistence for smooth login-to-dashboard transitions without server-side session overhead.",
     ],
     tags: ["LLM APIs", "React", "Rate limiting"],
@@ -353,12 +355,16 @@ export type Achievement = { title: string; detail: string; href?: string };
 export const achievements: Achievement[] = [
   {
     title: "500+ problems solved",
-    detail: "Across LeetCode and GeeksforGeeks, focused on trees, graphs, heaps and DP.",
+    detail: "On LeetCode, GeeksforGeeks and Codeforces (Pupil), mostly trees, graphs, heaps and DP.",
     href: profile.leetcodeUrl,
   },
   {
-    title: "JEE Main — 98.11 percentile",
-    detail: "India's national engineering entrance exam.",
+    title: "Finalist, SEBI Securities Market TechSprint",
+    detail: "Global Fintech Fest 2026 — top 150 of 3,000+ registrations.",
+  },
+  {
+    title: "JEE Main 98.11 percentile · JEE Advanced AIR 9,843",
+    detail: "India's national engineering entrance exams.",
   },
 ];
 
@@ -372,8 +378,11 @@ export const athletics: Achievement[] = [
 export const navLinks = [
   { href: "#work", label: "Work" },
   { href: "#experience", label: "Experience" },
-  { href: "#about", label: "About" },
+  { href: "#background", label: "Background" },
   { href: "#contact", label: "Contact" },
 ] as const;
 
 export const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+
+/** Projects in display order. */
+export const projects: Project[] = [...projectList].sort((a, b) => a.order - b.order);
