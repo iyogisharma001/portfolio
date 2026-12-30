@@ -1,10 +1,11 @@
 # Yogesh Sharma — Portfolio
 
-A full-stack developer portfolio: Next.js (App Router), TypeScript, Tailwind CSS, Framer Motion, Prisma and PostgreSQL.
+A full-stack developer portfolio: Next.js (App Router), TypeScript, Tailwind CSS, Prisma and PostgreSQL.
 
-- **Hero** with a typewriter headline and a working mini terminal (`help`, `whoami`, `skills`, …)
-- **About / skills matrix**, **experience timeline**, **education & achievements**
-- **Projects** grid with category filters, a detail dialog and per-visitor endorsements
+- **Intro** with live details: the last GitHub push and the LeetCode solved count, cached for an hour
+- **Projects** with screenshots, "How it works" notes, live repository details and per-visitor endorsements
+- **Open source**: merged pull requests in other projects
+- **Experience**, **education**, **awards** and **skills**
 - **Contact form** validated with Zod on the client (React Hook Form) and again on the server, stored in PostgreSQL, with an email notification through Resend (mocked when no API key is set)
 - **Analytics** without cookies: page views are stored with a salted hash that rotates daily
 
@@ -48,6 +49,7 @@ Set these in `.env` (see `.env.example`).
 | `DATABASE_URL` | Yes | PostgreSQL connection string. The default matches `docker-compose.yml` (port **5433**). |
 | `NEXT_PUBLIC_SITE_URL` | In production | Public URL, used for canonical links, the sitemap and social cards. |
 | `VISITOR_HASH_SALT` | In production | Salt for hashing visitor IPs. Generate with `openssl rand -hex 32`. |
+| `GITHUB_TOKEN` | No | Raises the GitHub API limit for live repository details. Works without it. |
 | `RESEND_API_KEY` | No | Enables real email notifications. Empty means emails are logged to the server console. |
 | `CONTACT_TO_EMAIL` | No | Inbox that receives contact messages. Defaults to the address in `lib/data.ts`. |
 | `CONTACT_FROM_EMAIL` | No | Sender address. Must be on a domain verified in Resend. |
@@ -68,22 +70,17 @@ Set these in `.env` (see `.env.example`).
 
 ## Editing content
 
-All content lives in **`lib/data.ts`**: profile, bio, skills, projects, experience, education and achievements. After editing, run `npm run db:seed` to push the changes to the database (the seed is idempotent). Project and skill queries are cached for an hour, so restart the server to see database changes immediately.
+All content lives in **`lib/data.ts`**: profile, bio, skills, projects, open source work, experience, education and achievements. After editing, run `npm run db:seed` to push the changes to the database (the seed is idempotent). Project and skill queries are cached for an hour, so restart the server to see database changes immediately.
 
-Things worth filling in:
-
-- `projects[].githubUrl` currently points at the GitHub profile — replace with each repository URL.
-- `projects[].liveUrl` is `null`; set it to show a "Live demo" link.
-- `achievements[].links` — add LeetCode / GeeksforGeeks profile links.
-- `public/Yogesh_Resume.pdf` — replace the file to update the downloadable resume.
+To update the downloadable resume, replace `public/Yogesh_Resume.pdf`.
 
 ## Project structure
 
 ```
 actions/        Server Actions: contact form, analytics, endorsements
 app/            Layout, page, error boundaries, robots, sitemap, social image
-components/     UI, grouped by section (hero, projects, contact) plus ui/ primitives
-lib/            Content, Prisma client, cached queries, Zod schemas, email, visitor hashing
+components/     UI, grouped by section (projects, contact) plus ui/ primitives
+lib/            Content, live GitHub and LeetCode stats, Prisma client, cached queries, Zod schemas, email, visitor hashing
 prisma/         Schema, migrations and seed script
 public/         Static files (resume)
 ```

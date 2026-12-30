@@ -2,6 +2,7 @@ import { Background } from "@/components/background";
 import { Contact } from "@/components/contact/contact";
 import { Experience } from "@/components/experience";
 import { Intro } from "@/components/intro";
+import { OpenSource } from "@/components/open-source";
 import { ProjectsSection } from "@/components/projects/projects-section";
 import { profile, siteUrl } from "@/lib/data";
 import { getLiveStats } from "@/lib/github";
@@ -31,6 +32,7 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdHtml }} />
       <Intro stats={stats} />
       <ProjectsSection projects={projects} repoStats={stats.repos} />
+      <OpenSource />
       <Experience />
       <Background skills={skills} />
       <Contact />
